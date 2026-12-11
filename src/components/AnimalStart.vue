@@ -121,7 +121,17 @@
                 <span class="shared-note-card__animal">{{ note.animalName }}</span>
                 <span class="shared-note-card__date">{{ formatDate(note.createdAt) }}</span>
               </div>
-              <p class="shared-note-card__text">{{ truncateText(note.text) }}</p>
+              <p :id="`note-text-${note.id}`" class="shared-note-card__text">{{ noteText(note) }}</p>
+              <button
+                v-if="isLongNote(note)"
+                type="button"
+                class="more shared-note-card__more"
+                :aria-expanded="isNoteOpen(note)"
+                :aria-controls="`note-text-${note.id}`"
+                @click="toggleNote(note)"
+              >
+                {{ isNoteOpen(note) ? 'Weniger anzeigen' : 'Weiterlesen' }}
+              </button>
               <p class="shared-note-card__author">{{ formatAuthor(note.author) }}</p>
             </div>
           </article>
@@ -287,10 +297,38 @@ function getAnimalImage(note) {
   return resolveImageUrl(normalized?.image_url);
 }
 
+// long notes show a preview; "Weiterlesen" opens the full text and stops the carousel
+const NOTE_PREVIEW = 140;
+const openNoteId = ref(null);
+
+function isLongNote(note) {
+  return String(note?.text || '').trim().length > NOTE_PREVIEW;
+}
+
+function noteText(note) {
+  return isNoteOpen(note) ? String(note.text || '').trim() : truncateText(note.text);
+}
+
+function isNoteOpen(note) {
+  return openNoteId.value === note.id;
+}
+
+function toggleNote(note) {
+  if (isNoteOpen(note)) {
+    openNoteId.value = null;
+    startCarousel();
+  } else {
+    openNoteId.value = note.id;
+    stopCarousel();
+  }
+}
+
 function truncateText(value) {
   const text = String(value || '').trim();
-  if (text.length <= 140) return text;
-  return text.slice(0, 137).trimEnd() + '...';
+  if (text.length <= NOTE_PREVIEW) return text;
+  const cut = text.slice(0, NOTE_PREVIEW - 2);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 80 ? cut.slice(0, space) : cut).trimEnd()} …`;
 }
 
 const formatDate = formatVisitorNoteDate;
@@ -349,6 +387,7 @@ function nextSlide() {
 }
 
 function goToSlide(index) {
+  openNoteId.value = null;
   pauseCarousel();
   scrollToSlide(index);
   resumeCarousel();
@@ -371,8 +410,17 @@ function pauseCarousel() {
 }
 
 function resumeCarousel() {
+  // don't move on while someone is reading a long note
+  if (openNoteId.value) return;
   startCarousel();
 }
+
+// swiped to another note: close the open one and carry on
+watch(activeSlide, (index) => {
+  if (!openNoteId.value || recentNotes.value[index]?.id === openNoteId.value) return;
+  openNoteId.value = null;
+  startCarousel();
+});
 
 function handleCarouselScroll() {
   if (scrollSyncTimer) {
@@ -386,6 +434,7 @@ function handleCarouselScroll() {
 }
 
 watch(recentNotes, async () => {
+  openNoteId.value = null;
   activeSlide.value = 0;
   await nextTick();
   scrollToSlide(0, 'auto');
@@ -809,6 +858,10 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
   letter-spacing: .07em;
   color: var(--gray);
+}
+.shared-note-card__more {
+  margin: -2px 0 6px;
+  font-size: 12.5px;
 }
 .shared-note-card__text {
   margin: 0 0 6px;
