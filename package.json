@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && gh-pages -d dist",
-    "build:animals": "node scripts/build-animals.mjs"
+    "build:animals": "node scripts/build-animals.mjs",
+    "build:wp": "BASE_PATH=/tiere-erkennungsapp/ vite build --outDir dist-wordpress"
   },
   "dependencies": {
     "firebase": "^12.11.0",

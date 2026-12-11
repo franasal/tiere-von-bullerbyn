@@ -14,14 +14,14 @@
         <strong class="compare-name">{{ c.name }}</strong>
         <ul class="compare-traits">
           <li v-for="t in differentiatingTraits" :key="t.key" class="compare-trait">
-            <span class="ct-icon">{{ t.icon }}</span>
+            <span class="ct-icon" aria-hidden="true">{{ t.icon }}</span>
             <span class="ct-body">
               <span class="ct-label">{{ t.label }}</span>
               <span class="ct-value">{{ t.values[c.name] }}</span>
             </span>
           </li>
         </ul>
-        <button class="select-button" @click="$emit('select', c.name)">
+        <button class="btn select-button" @click="$emit('select', c.name)">
           Das ist es!
         </button>
       </div>
@@ -39,75 +39,50 @@ defineEmits(['select']);
 </script>
 
 <style scoped>
-.comparison {
-  animation: fadeIn .3s ease;
-}
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.comparison-title {
-  font-size: 1.15rem; margin: 0 0 .25rem; color: #3e2723;
-}
-.comparison-hint {
-  font-size: .85rem; color: #8d6e63; margin: 0 0 .75rem;
-}
-
+.comparison { animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.comparison-title { font-size: clamp(34px, 6.4vw, 52px); margin: 0 0 8px; }
+.comparison-hint { font-size: 17px; margin: 0 0 24px; }
 .comparison-cards {
-  display: flex; gap: .6rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 24px 18px;
 }
 .compare-card {
-  flex: 1;
-  display: flex; flex-direction: column; align-items: center;
-  background: linear-gradient(135deg, #fdf5f9, #fce4ec);
-  border: 1px solid #f8bbd0;
-  border-radius: 10px;
-  padding: .6rem;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 8px 14px;
+  background: var(--white);
+  border: var(--b);
+  box-shadow: 6px 6px 0 var(--black);
 }
+.compare-card:nth-child(odd) { transform: rotate(-.8deg); }
+.compare-card:nth-child(even) { transform: rotate(.8deg); }
 .compare-img {
-  width: 80px; height: 80px;
-  border-radius: 50%; object-fit: cover;
-  border: 3px solid #f8bbd0;
-  margin-bottom: .4rem;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: var(--b2);
+  background: var(--cream);
 }
-.compare-name {
-  font-size: .95rem; color: #3e2723; margin-bottom: .4rem;
-}
-
-.compare-traits {
-  list-style: none; margin: 0; padding: 0; width: 100%;
-  display: flex; flex-direction: column; gap: .25rem;
-  flex: 1;
-}
+.compare-name { font: 400 30px/1 var(--disp); color: var(--black); padding: 0 4px; }
+.compare-traits { list-style: none; margin: 0; padding: 0 4px; display: grid; gap: 8px; flex: 1 1 auto; }
 .compare-trait {
-  display: flex; align-items: center; gap: .3rem;
-  padding: .25rem .35rem;
-  background: rgba(255,255,255,.6);
-  border-radius: 5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 2px solid var(--black);
 }
-.ct-icon { font-size: .85rem; flex-shrink: 0; }
-.ct-body { flex: 1; min-width: 0; }
+.ct-icon { font-size: 18px; line-height: 1.2; flex-shrink: 0; }
+.ct-body { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .ct-label {
-  display: block;
-  font-size: .6rem; color: #8d6e63;
-  text-transform: uppercase; letter-spacing: .03em;
+  font: 600 10.5px/1.25 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--gray);
 }
-.ct-value {
-  display: block;
-  font-size: .75rem; font-weight: 600; color: #3e2723;
-  word-break: break-word;
-}
-
-.select-button {
-  margin-top: .5rem; width: 100%;
-  padding: .5rem; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px;
-  background-color: #f48fb1; color: #212121;
-  font-weight: 700; font-size: .85rem;
-  cursor: pointer;
-  transition: background .2s ease, transform .15s ease;
-}
-.select-button:hover { background-color: #ec407a; color: #fff; }
-.select-button:active { transform: scale(0.97); }
+.ct-value { font: 500 16px/1.25 var(--txt); color: var(--black); overflow-wrap: anywhere; }
+.select-button { margin: 4px 4px 0; }
 </style>

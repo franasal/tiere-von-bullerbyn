@@ -1,14 +1,24 @@
 <template>
   <div class="admin-gate">
     <div class="gate-card">
-      <p class="gate-kicker">Geschützter Bereich</p>
+      <span class="k gate-kicker">Geschützter Bereich</span>
       <h2 class="gate-title">Admin Panel</h2>
       <p class="gate-copy">
-        Dieser Bereich steuert Inhalte, Fotos und künftige Tiergruppen.
-        Bitte mit Passwort entsperren.
+        Fotos pflegen und Besucher*innennotizen moderieren.
+        Melde dich mit dem Firebase-Admin-Konto an.
       </p>
 
       <form class="gate-form" @submit.prevent="submit">
+        <template v-if="!loginInfo.adminEmail && !loginInfo.devPassword">
+          <label class="gate-label" for="admin-email">E-Mail</label>
+          <input
+            id="admin-email"
+            v-model.trim="email"
+            class="gate-input"
+            type="email"
+            autocomplete="username"
+          />
+        </template>
         <label class="gate-label" for="admin-password">Passwort</label>
         <div class="password-row">
           <input
@@ -21,69 +31,62 @@
           />
           <button
             type="button"
-            class="toggle-visibility"
+            class="btn ghost sm toggle-visibility"
             @click="showPassword = !showPassword"
           >
             {{ showPassword ? 'Verbergen' : 'Anzeigen' }}
           </button>
         </div>
-        <p v-if="error" class="gate-error">{{ error }}</p>
-        <button class="gate-button" type="submit">Admin entsperren</button>
+        <p v-if="error" class="gate-error" role="alert">{{ error }}</p>
+        <button class="btn block gate-button" type="submit" :disabled="busy">
+          {{ busy ? 'Wird geprüft …' : 'Admin entsperren' }}
+        </button>
       </form>
 
       <div class="gate-status">
-        <p v-if="securityInfo.source === 'env'" class="status-ok">
-          Passwort ist über `VITE_ADMIN_PASSWORD` konfiguriert.
+        <p v-if="loginInfo.devPassword" class="status-warn">
+          Lokale Entwicklung ohne Firebase: Passwort „{{ loginInfo.devPassword }}“.
         </p>
-        <p v-else-if="securityInfo.source === 'dev-fallback'" class="status-warn">
-          Entwicklungs-Fallback aktiv: `{{ securityInfo.devFallbackPassword }}`.
-          Vor Deployment durch `VITE_ADMIN_PASSWORD` ersetzen.
-        </p>
-        <p v-else class="status-error">
-          Kein Produktions-Passwort gesetzt. Setze `VITE_ADMIN_PASSWORD`, sonst bleibt
-          das Admin Panel gesperrt.
+        <p v-else-if="!loginInfo.firebaseEnabled" class="status-error">
+          Firebase ist nicht eingerichtet. Ohne Firebase bleibt das Admin-Panel gesperrt.
         </p>
         <p class="status-note">
-          Hinweis: In dieser reinen Frontend-App ist das ein Schutz vor versehentlichem
-          Zugriff, kein vollwertiges Login-System.
+          Das Passwort prüft Firebase. In der App selbst steht kein Passwort.
         </p>
       </div>
 
-      <button class="back-button" type="button" @click="$emit('back')">← Zurück</button>
+      <button class="btn ghost block back-button" type="button" @click="$emit('back')">← Zurück</button>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { unlockAdmin } from '../composables/useAdminAuth.js';
-
-const props = defineProps({
-  securityInfo: { type: Object, required: true }
-});
+import { getAdminLoginInfo, unlockAdmin } from '../composables/useAdminAuth.js';
 
 const emit = defineEmits(['back', 'unlock']);
 
+const loginInfo = getAdminLoginInfo();
+const email = ref('');
 const password = ref('');
 const error = ref('');
+const busy = ref(false);
 const showPassword = ref(false);
 
-function submit() {
+async function submit() {
+  if (busy.value) return;
   error.value = '';
+  busy.value = true;
 
-  if (!props.securityInfo.hasPassword) {
-    error.value = 'Kein Passwort konfiguriert.';
-    return;
+  try {
+    await unlockAdmin(password.value, loginInfo.adminEmail || email.value);
+    password.value = '';
+    emit('unlock');
+  } catch (unlockError) {
+    error.value = unlockError.message;
+  } finally {
+    busy.value = false;
   }
-
-  if (!unlockAdmin(password.value)) {
-    error.value = 'Passwort ist nicht korrekt.';
-    return;
-  }
-
-  const submittedPassword = password.value;
-  password.value = '';
-  emit('unlock', submittedPassword);
 }
 </script>
 
@@ -91,156 +94,67 @@ function submit() {
 .admin-gate {
   display: flex;
   justify-content: center;
+  padding: 34px clamp(18px, 4vw, 40px) 0;
   animation: fadeIn .25s ease;
 }
-
 .gate-card {
   width: 100%;
-  max-width: 420px;
-  padding: 1rem;
-  border: 1px solid #e0d7d1;
-  border-radius: 12px;
-  background:
-    radial-gradient(circle at top right, rgba(244, 143, 177, .18), transparent 32%),
-    linear-gradient(180deg, #fffefc, #fbf7f3);
+  max-width: 460px;
+  padding: 22px 20px 22px;
+  background: var(--white);
+  border: var(--b);
+  box-shadow: 10px 10px 0 var(--black);
 }
-
-.gate-kicker {
-  margin: 0 0 .2rem;
-  font-size: .75rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: #8d6e63;
-}
-
-.gate-title {
-  margin: 0;
-  font-size: 1.35rem;
-  color: #3e2723;
-}
-
-.gate-copy {
-  margin: .35rem 0 1rem;
-  font-size: .9rem;
-  line-height: 1.45;
-  color: #5d4037;
-}
-
-.gate-form {
-  display: flex;
-  flex-direction: column;
-  gap: .45rem;
-}
-
-.password-row {
-  display: flex;
-  gap: .45rem;
-}
-
+.gate-kicker { margin-bottom: 12px; }
+.gate-title { font-size: clamp(34px, 6vw, 44px); margin: 0 0 8px; }
+.gate-copy { margin: 0 0 18px; font-size: 16px; line-height: 1.45; }
+.gate-form { display: flex; flex-direction: column; gap: 10px; }
+.password-row { display: flex; gap: 10px; }
 .gate-label {
-  font-size: .82rem;
-  font-weight: 600;
-  color: #5d4037;
+  font: 600 12px/1.2 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--black);
 }
-
 .gate-input {
   width: 100%;
-  padding: .7rem .8rem;
-  border: 1px solid #d7ccc8;
-  border-radius: 8px;
-  background: #fff;
-  color: #3e2723;
-  font-size: .95rem;
+  padding: 11px 13px;
+  border: var(--b);
+  border-radius: 0;
+  background: var(--cream3);
+  color: var(--black);
+  font: 400 17px/1.3 var(--txt);
 }
-
-.toggle-visibility {
-  flex-shrink: 0;
-  padding: .7rem .8rem;
-  border: 1px solid #d7ccc8;
-  border-radius: 8px;
-  background: #f7f1eb;
-  color: #5d4037;
-  font-size: .8rem;
-  font-weight: 700;
-}
-
-.gate-button,
-.back-button {
-  width: 100%;
-  padding: .72rem .9rem;
-  border: none;
-  border-radius: 8px;
-  font-size: .92rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform .1s ease, background .15s ease;
-}
-
-.gate-button {
-  background: #ec407a;
-  color: #fff;
-}
-
-.gate-button:hover {
-  background: #d81b60;
-}
-
-.back-button {
-  margin-top: .85rem;
-  background: #d1c4e9;
-  color: #4527a0;
-}
-
-.back-button:hover {
-  background: #b39ddb;
-  color: #fff;
-}
-
-.gate-button:active,
-.back-button:active {
-  transform: scale(.98);
-}
-
+.gate-input:focus { outline: 3px dashed var(--black); outline-offset: 2px; }
+.toggle-visibility { flex-shrink: 0; }
+.gate-button { margin-top: 6px; }
+.back-button { margin-top: 18px; }
 .gate-error {
   margin: 0;
-  font-size: .82rem;
-  color: #c62828;
+  padding: 8px 10px;
+  border: var(--b2);
+  background: var(--cream);
+  font-weight: 600;
+  color: var(--black);
 }
-
 .gate-status {
-  margin-top: 1rem;
-  padding: .8rem;
-  border: 1px solid #eee3dd;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .75);
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 2px dashed var(--black);
+  background: var(--cream3);
 }
-
 .status-ok,
 .status-warn,
 .status-error,
-.status-note {
-  margin: 0;
-  font-size: .8rem;
-  line-height: 1.45;
-}
-
-.status-ok { color: #2e7d32; }
-.status-warn { color: #ef6c00; }
-.status-error { color: #c62828; }
-.status-note {
-  margin-top: .45rem;
-  color: #6d4c41;
-}
-
+.status-note { margin: 0; font-size: 14px; line-height: 1.45; color: var(--dark); }
+.status-warn,
+.status-error { font-weight: 600; color: var(--black); }
+.status-note { margin-top: 6px; color: var(--gray); }
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
-
 @media (max-width: 520px) {
-  .password-row {
-    flex-direction: column;
-  }
+  .password-row { flex-direction: column; }
 }
 </style>

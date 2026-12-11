@@ -1,45 +1,88 @@
 <!-- src/components/AnimalStart.vue -->
 <template>
   <div class="start-screen">
-    <div class="start-header">
-      <img
-        src="https://veganbullerbyn.de/wp-content/webp-express/webp-images/uploads/2023/03/logo_gross.png.webp"
-        alt="Vegan Bullerbyn Logo"
-        class="start-logo"
-        @click="handleTitleTap"
-      />
-      <h1 class="start-title">
-        Die Tiere
-        <span class="subtitle">von Veganien</span>
-      </h1>
+    <header class="start-hero tear-cream2">
+      <div class="start-hero__text">
+        <img
+          src="https://veganbullerbyn.de/wp-content/webp-express/webp-images/uploads/2023/03/logo_gross.png.webp"
+          alt="Vegan Bullerbyn Logo"
+          class="start-logo"
+          @click="handleTitleTap"
+        />
+        <span class="stamp">Wer ist wer?</span>
+        <h1 class="start-title">
+          <span class="start-title__a">Die Tiere</span>
+          <span class="start-title__b">von Veganien</span>
+        </h1>
+        <p class="start-mission">
+          Jedes Tier hier hat eine Geschichte. Lerne sie kennen, erkenne sie wieder
+          und erfahre, was sie besonders macht.
+        </p>
+      </div>
+      <div class="stickers" aria-hidden="true">
+        <span
+          v-for="(sticker, i) in stickers"
+          :key="sticker.name"
+          :class="['sticker', `sticker--${i + 1}`]"
+        >
+          <img :src="sticker.photo" alt="" @error="handleImageError" />
+          <b>{{ sticker.name }}</b>
+        </span>
+      </div>
+    </header>
+
+    <div v-if="tickerNames.length" class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <template v-for="copy in 2" :key="copy">
+          <template v-for="name in tickerNames" :key="`${copy}-${name}`">
+            <span>{{ name }}</span><i>✺</i>
+          </template>
+        </template>
+      </div>
     </div>
 
-    <p class="start-mission">
-      Jedes Tier hier hat eine Geschichte. Lerne sie kennen, erkenne sie wieder
-      und erfahre, was sie besonders macht.
-    </p>
+    <section class="pick" aria-labelledby="pick-title">
+      <h2 id="pick-title" class="start-prompt">Wen m&ouml;chtest du kennenlernen?</h2>
+      <p class="pick__hint">Wähle eine Tiergruppe. Wir fragen dich nach ein paar Merkmalen, bis klar ist, wer vor dir steht.</p>
 
-    <p class="start-prompt">Wen m&ouml;chtest du kennenlernen?</p>
+      <div class="animal-grid">
+        <button
+          v-for="card in speciesCards"
+          :key="card.key"
+          type="button"
+          :class="['animal-card', `animal-card--${card.key}`]"
+          :style="{ '--r': card.tilt }"
+          @click="$emit('select', card.key)"
+        >
+          <span class="animal-card__photo">
+            <img v-if="card.photo" :src="card.photo" alt="" loading="lazy" @error="handleImageError" />
+            <span v-else class="animal-emoji">{{ card.emoji }}</span>
+          </span>
+          <span class="animal-label">{{ card.label }}</span>
+          <span v-if="card.count" class="animal-card__count">{{ card.count }} Tiere</span>
+        </button>
 
-    <div class="animal-grid">
-      <button
-        v-for="animal in availableSpecies"
-        :key="animal"
-        :class="['animal-card', `animal-card--${animal}`]"
-        :style="getSpeciesThemeStyle(animal)"
-        @click="$emit('select', animal)"
-      >
-        <span class="animal-emoji">{{ getEmoji(animal) }}</span>
-        <span class="animal-label">{{ getLabel(animal) }}</span>
-      </button>
-    </div>
+        <!-- Platzhalter: die Menschen vom Hof kommen später dazu -->
+        <div class="soon" :style="{ '--r': '1.4deg' }">
+          <button type="button" class="animal-card animal-card--soon" @click="showComingSoon">
+            <span class="animal-card__photo">
+              <span class="animal-emoji">🧑‍🤝‍🧑</span>
+            </span>
+            <span class="animal-label">Menschen</span>
+            <span class="animal-card__count">Demnächst</span>
+          </button>
+          <span class="soon__note" role="status">
+            <span v-if="comingSoonShown" class="stamp">Demnächst verfügbar!</span>
+          </span>
+        </div>
+      </div>
+    </section>
 
     <section class="shared-notes reveal">
       <div class="shared-notes__header">
-        <div>
-          <h2 class="shared-notes__title">Stimmen von Besucher*innen</h2>
-          <p class="shared-notes__copy">Eindr&uuml;cke und Begegnungen aus dem Lebenshof.</p>
-        </div>
+        <span class="k">Gästebuch</span>
+        <h2 class="shared-notes__title">Stimmen von Besucher*innen</h2>
+        <p class="shared-notes__copy">Eindr&uuml;cke und Begegnungen aus dem Lebenshof.</p>
       </div>
 
       <p v-if="!firebaseEnabled" class="shared-notes__status">
@@ -66,7 +109,6 @@
             v-for="note in recentNotes"
             :key="note.id"
             class="shared-note-card"
-            :style="getAnimalNoteThemeStyle(note)"
           >
             <img
               :src="getAnimalImage(note)"
@@ -111,7 +153,6 @@ import {
   formatVisitorNoteDate,
   useRecentVisitorNotes
 } from '../composables/useSharedNotes.js';
-import { getThemeVars, toThemeKey } from '../data/speciesThemes.js';
 
 const props = defineProps({
   availableSpecies: { type: Array, required: true },
@@ -140,17 +181,75 @@ function handleTitleTap() {
   }
 }
 
+const comingSoonShown = ref(false);
+let comingSoonTimer = null;
+
+function showComingSoon() {
+  comingSoonShown.value = true;
+  clearTimeout(comingSoonTimer);
+  comingSoonTimer = setTimeout(() => { comingSoonShown.value = false; }, 2200);
+}
+
 const speciesData = {
-  pigs:   { emoji: '🐷', label: 'Schweine' },
-  cow:    { emoji: '🐮', label: 'Kühe' },
-  goat:   { emoji: '🐐', label: 'Ziegen' },
-  sheep:  { emoji: '🐑', label: 'Schafe' },
-  equine: { emoji: '🫏', label: 'Esel & Ponys' },
-  dog:    { emoji: '🐶🐱', label: 'Hunde & Katzen' }
+  pigs:   { emoji: '🐷', label: 'Schweine', members: ['pig', 'wild_boar'] },
+  cow:    { emoji: '🐮', label: 'Rinder', members: ['cow'] },
+  goat:   { emoji: '🐐', label: 'Ziegen', members: ['goat'] },
+  sheep:  { emoji: '🐑', label: 'Schafe', members: ['sheep'] },
+  equine: { emoji: '🫏', label: 'Esel & Ponys', members: ['equine'] },
+  dog:    { emoji: '🐶🐱', label: 'Hunde & Katzen', members: ['dog', 'cat'] }
 };
 
 function getEmoji(key) { return speciesData[key]?.emoji || '🐾'; }
 function getLabel(key) { return speciesData[key]?.label || key; }
+
+const tilts = ['-1.6deg', '1.2deg', '-.8deg', '1.8deg', '-1.2deg', '.9deg'];
+
+function animalsOf(key) {
+  const members = speciesData[key]?.members || [key];
+  return Object.values(props.animalInfo || {}).filter((animal) => members.includes(animal?.species));
+}
+
+// one card per group: a photo of the first animal that has one, and how many live here
+const speciesCards = computed(() =>
+  props.availableSpecies.map((key, i) => {
+    const animals = animalsOf(key);
+    const withPhoto = animals.find((animal) => animal.image_url);
+    return {
+      key,
+      label: getLabel(key),
+      emoji: getEmoji(key),
+      count: animals.length,
+      photo: withPhoto ? resolveImageUrl(withPhoto.image_url) : '',
+      tilt: tilts[i % tilts.length]
+    };
+  })
+);
+
+// names for the ticker band, shuffled once per visit
+const tickerNames = computed(() => {
+  const names = Object.values(props.animalInfo || {}).map((animal) => animal?.name).filter(Boolean);
+  return shuffle(names).slice(0, 24);
+});
+
+// three photo stickers around the title
+const stickers = computed(() => {
+  const withPhoto = Object.values(props.animalInfo || {}).filter((animal) => animal?.image_url);
+  return shuffle(withPhoto).slice(0, 3).map((animal) => ({
+    name: animal.name,
+    photo: resolveImageUrl(animal.image_url)
+  }));
+});
+
+const seed = Math.random();
+function shuffle(list) {
+  // stable for the whole visit, so the stickers don't jump when the data refreshes
+  return [...list].sort((a, b) => hash(String(a?.name ?? a)) - hash(String(b?.name ?? b)));
+}
+function hash(value) {
+  let h = Math.floor(seed * 2 ** 31);
+  for (let i = 0; i < value.length; i++) h = Math.imul(h ^ value.charCodeAt(i), 2654435761);
+  return h >>> 0;
+}
 const recentNotes = computed(() => recentNotesRaw.value.filter((note) => note.animalName));
 const animalInfoByNormalizedKey = computed(() => {
   const entries = Object.entries(props.animalInfo || {});
@@ -317,6 +416,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stopCarousel();
+  clearTimeout(comingSoonTimer);
   if (scrollSyncTimer) {
     clearTimeout(scrollSyncTimer);
     scrollSyncTimer = null;
@@ -327,380 +427,424 @@ onBeforeUnmount(() => {
   }
 });
 
-function getSpeciesThemeStyle(key) {
-  return getThemeVars(key);
-}
 
-function getAnimalNoteThemeStyle(note) {
-  const name = note?.animalName;
-  const animalKey = note?.animalKey;
-  const species =
-    props.animalInfo?.[name]?.species ||
-    (animalKey ? animalInfoByNormalizedKey.value[animalKey]?.species : '') ||
-    animalInfoByNormalizedName.value[normalizeName(name)]?.species;
-  return getThemeVars(toThemeKey(species));
-}
 </script>
-
 <style scoped>
 .start-screen {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 1rem 1rem 2rem;
-  animation: fadeIn 0.6s ease-out;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(30px); }
-  to   { opacity: 1; transform: translateY(0); }
+  text-align: left;
+  overflow-x: clip; /* the tilted ticker is wider than the page */
 }
 
 /* ---- Reveal scroll animation ---- */
 .reveal {
   opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+  transform: translateY(30px);
+  transition: opacity .7s ease, transform .7s var(--ease);
 }
 .reveal.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
-/* ---- Header ---- */
-.start-header {
-  display: flex;
-  flex-direction: column;
+/* ---- Hero ---- */
+.start-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .62fr);
+  gap: 12px;
   align-items: center;
-  gap: 0.25rem;
-  margin-bottom: 0.75rem;
+  padding: 28px clamp(18px, 4vw, 40px) 64px;
+  background: var(--cream);
+  border-bottom: 0;
+  overflow: hidden;
 }
+.start-hero__text { position: relative; z-index: 2; }
 
 .start-logo {
-  width: 100px;
+  display: block;
+  width: 84px;
   height: auto;
+  margin: 0 0 14px;
   cursor: default;
   user-select: none;
+  -webkit-user-drag: none;
 }
+.start-hero .stamp { margin-bottom: 16px; }
 
-.start-title {
-  font-family: 'Survivant', Inter, sans-serif;
-  font-size: clamp(1.8rem, 6vw, 2.4rem);
-  line-height: 1.1;
-  margin: 0;
-  font-weight: normal;
-  letter-spacing: 0.02em;
-  background: linear-gradient(135deg, var(--theme-text, #e8e6e1) 30%, var(--theme-muted, #8a8880) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.subtitle {
+.start-title { margin: 0 0 18px; }
+.start-title__a {
   display: block;
-  font-family: 'Survivant', Inter, sans-serif;
-  font-weight: normal;
-  font-size: clamp(1rem, 3.5vw, 1.3rem);
-  margin-top: 0.1rem;
+  font-size: clamp(30px, 6vw, 50px);
+  line-height: 1;
+  color: var(--gray);
+}
+.start-title__b {
+  display: block;
+  font-size: clamp(46px, 10.5vw, 94px);
+  line-height: .9;
+  letter-spacing: -.015em;
 }
 
-/* ---- Mission text ---- */
 .start-mission {
-  font-size: 0.95rem;
-  line-height: 1.7;
-  color: var(--theme-muted, #8a8880);
-  max-width: 360px;
-  margin: 0 0 1.25rem;
+  max-width: 34ch;
+  font-size: clamp(18px, 2.3vw, 21px);
+  line-height: 1.42;
+  color: var(--black);
 }
 
-/* ---- Prompt ---- */
-.start-prompt {
-  font-size: 0.9rem;
-  color: var(--theme-muted, #8a8880);
-  margin: 0 0 0.9rem;
-  font-weight: 600;
+/* photo stickers like on the website */
+.stickers {
+  position: relative;
+  height: 100%;
+  min-height: 250px;
+}
+.sticker {
+  position: absolute;
+  width: clamp(92px, 17vw, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 5px solid var(--white);
+  outline: 3px solid var(--black);
+  box-shadow: 5px 6px 0 var(--black);
+  background: var(--cream3);
+  animation: stickerIn .6s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.sticker img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.sticker b {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translateX(-50%) rotate(-4deg);
+  background: var(--cream);
+  border: var(--b2);
+  font: 600 11px/1 var(--txt);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.78rem;
+  letter-spacing: .07em;
+  padding: 4px 6px;
+  white-space: nowrap;
+  color: var(--black);
+}
+.sticker--1 { top: 4%; right: 34%; transform: rotate(-8deg); animation-delay: .1s; }
+.sticker--2 { top: 30%; right: 0; transform: rotate(7deg); width: clamp(104px, 20vw, 172px); animation-delay: .25s; }
+.sticker--3 { top: 64%; right: 40%; transform: rotate(4deg); width: clamp(80px, 14vw, 124px); animation-delay: .4s; }
+@keyframes stickerIn { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+
+/* ---- Ticker ---- */
+.ticker {
+  position: relative;
+  z-index: 4;
+  margin: -18px -10px 0;
+  padding: 11px 0;
+  overflow: hidden;
+  background: var(--black);
+  color: var(--cream);
+  transform: rotate(-1.4deg);
+  box-shadow: 0 5px 0 var(--text);
+}
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: tick 70s linear infinite;
+}
+.ticker span {
+  font: 400 clamp(22px, 3.4vw, 32px)/1.1 var(--disp);
+  white-space: nowrap;
+  padding-right: 22px;
+}
+.ticker i {
+  font-style: normal;
+  font-size: 18px;
+  padding-right: 22px;
+  align-self: center;
+  opacity: .7;
+}
+@keyframes tick { to { transform: translateX(-50%); } }
+
+/* ---- Pick a group ---- */
+.pick {
+  padding: 46px clamp(18px, 4vw, 40px) 20px;
+}
+.start-prompt {
+  font-size: clamp(34px, 6.4vw, 56px);
+  line-height: 1;
+  margin: 0 0 12px;
+}
+.pick__hint {
+  max-width: 52ch;
+  margin: 0 0 28px;
+  font-size: 17px;
 }
 
-/* ---- Grid ---- */
 .animal-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.75rem;
-  width: 100%;
-  max-width: 340px;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 22px;
 }
 
 .animal-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 1.1rem 0.5rem;
-  border-radius: var(--radius, 16px);
-  border: 1px solid var(--group-accent-border, rgba(255, 255, 255, 0.08));
-  background: var(--group-accent-soft, rgba(255, 255, 255, 0.03));
-  color: var(--group-text, var(--theme-text, #e8e6e1));
-  cursor: pointer;
-  font-family: inherit;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-}
-
-.animal-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-  background: var(--group-accent, #e0e0e0);
-  border-color: var(--group-accent, #bbb);
-  color: #fff;
-}
-
-.animal-card:active {
-  transform: translateY(0) scale(0.97);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-}
-
-.animal-emoji {
-  font-size: 2.2rem;
-  line-height: 1;
-}
-
-.animal-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  font-family: 'Survivant', Inter, sans-serif;
-}
-
-.shared-notes {
-  width: 100%;
-  max-width: 420px;
-  padding: 1rem;
-  border-radius: var(--radius, 16px);
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+  align-items: stretch;
+  padding: 8px 8px 0;
+  border: var(--b);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--black);
   text-align: left;
+  box-shadow: 6px 6px 0 var(--black);
+  transform: rotate(var(--r, 0deg));
+  transition: transform .22s, box-shadow .22s;
+}
+.animal-card:hover,
+.animal-card:focus-visible {
+  transform: rotate(0) translate(-3px, -4px) scale(1.03);
+  box-shadow: 11px 11px 0 var(--black);
+  z-index: 2;
+}
+.animal-card:active {
+  transform: rotate(0) translate(2px, 2px);
+  box-shadow: 3px 3px 0 var(--black);
+}
+.animal-card__photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--cream);
+  border: var(--b2);
+}
+.animal-card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.12) brightness(1.05);
+  mix-blend-mode: multiply;
+  transition: filter .3s, transform .4s;
+}
+.animal-card:hover img,
+.animal-card:focus-visible img {
+  filter: none;
+  mix-blend-mode: normal;
+  transform: scale(1.06);
+}
+.animal-emoji { font-size: 56px; line-height: 1; }
+.animal-label {
+  display: block;
+  padding: 11px 2px 12px;
+  font: 400 clamp(22px, 3.2vw, 28px)/1.05 var(--disp);
+  overflow-wrap: anywhere;
+}
+.animal-card__count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  z-index: 2;
+  background: var(--black);
+  color: var(--cream);
+  font: 600 11px/1 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 6px 7px;
 }
 
-.shared-notes__header {
-  margin-bottom: 0.8rem;
+/* Platzhalter "Menschen": eigene Zeile, mittig, gestrichelt */
+.soon {
+  position: relative;
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - 44px) / 3);
+}
+.animal-card--soon {
+  width: 100%;
+  border-style: dashed;
+  background: var(--cream3);
+  box-shadow: 6px 6px 0 var(--gray);
+}
+.animal-card--soon:hover,
+.animal-card--soon:focus-visible { box-shadow: 11px 11px 0 var(--gray); }
+.animal-card--soon .animal-card__photo {
+  border-style: dashed;
+  background: var(--cream2);
+}
+.animal-card--soon .animal-emoji {
+  font-size: clamp(56px, 9vw, 88px);
+  filter: grayscale(1) contrast(1.1);
+  opacity: .75;
+}
+.animal-card--soon .animal-label { color: var(--gray); }
+.animal-card--soon .animal-card__count { background: var(--gray); }
+.soon__note {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.soon__note .stamp {
+  max-width: calc(100% - 16px);
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-align: center;
+  background: var(--black);
+  color: var(--cream);
+  border-color: var(--black);
+  box-shadow: 4px 4px 0 var(--cream);
+  animation: soon-pop .25s ease-out;
+}
+@keyframes soon-pop {
+  from { transform: rotate(-2deg) scale(.6); opacity: 0; }
 }
 
+/* ---- Visitor notes ---- */
+.shared-notes {
+  margin: 34px clamp(18px, 4vw, 40px) 0;
+  padding: 22px clamp(16px, 3vw, 26px) 24px;
+  background: var(--white);
+  border: var(--b);
+  box-shadow: 10px 10px 0 var(--cream);
+}
+.shared-notes__header { margin-bottom: 16px; }
+.shared-notes__header .k { margin-bottom: 12px; }
 .shared-notes__title {
-  margin: 0 0 0.2rem;
-  font-size: 1rem;
-  font-weight: 800;
-  color: var(--theme-text, #e8e6e1);
+  font-size: clamp(30px, 5vw, 42px);
+  margin: 0 0 6px;
 }
-
 .shared-notes__copy,
 .shared-notes__status {
   margin: 0;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: var(--theme-muted, #8a8880);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.shared-notes__status {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 2px dashed var(--black);
+  background: var(--cream3);
+  color: var(--black);
 }
 
-.carousel {
-  display: grid;
-  gap: 0.75rem;
-}
-
+.carousel { display: grid; gap: 14px; }
 .carousel__viewport {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 100%;
-  gap: 0.75rem;
+  gap: 14px;
   overflow-x: auto;
   overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   touch-action: pan-x;
   -webkit-overflow-scrolling: touch;
 }
-
+.carousel__viewport::-webkit-scrollbar { display: none; }
 .carousel__dots {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.42rem;
+  gap: 6px;
 }
-
 .carousel__dot {
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 12px;
+  height: 12px;
   padding: 0;
-  border-radius: 999px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.14);
-  cursor: pointer;
-  transition: width 0.2s, background 0.2s;
+  border: var(--b2);
+  border-radius: 0;
+  background: var(--white);
+  transition: background .2s, transform .2s;
 }
-
 .carousel__dot--active {
-  width: 1.15rem;
-  background: var(--theme-accent, #2f6b4f);
+  background: var(--black);
+  transform: rotate(45deg);
 }
 
 .shared-note-card {
   display: flex;
   align-items: flex-start;
-  gap: 0.7rem;
-  padding: 0.72rem 0.76rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  min-height: 110px;
+  gap: 14px;
   width: 100%;
-  box-sizing: border-box;
+  min-height: 120px;
+  padding: 14px;
+  background: var(--cream3);
+  border: var(--b2);
   scroll-snap-align: start;
 }
-
 .shared-note-card__image {
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  object-fit: cover;
+  width: 58px;
+  height: 58px;
   flex-shrink: 0;
-  border: 2px solid color-mix(in srgb, var(--group-accent-border, #2f6b4f) 82%, white 18%);
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--white);
+  outline: 2px solid var(--black);
+  background: var(--cream);
+  transform: rotate(-4deg);
 }
-
-.shared-note-card__body {
-  min-width: 0;
-  flex: 1;
-}
-
+.shared-note-card__body { min-width: 0; flex: 1; }
 .shared-note-card__meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.22rem;
+  gap: 8px;
+  margin-bottom: 4px;
 }
-
 .shared-note-card__animal {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--theme-text, #e8e6e1);
+  font: 400 24px/1.05 var(--disp);
+  color: var(--black);
 }
-
 .shared-note-card__date,
 .shared-note-card__author {
-  font-size: 0.7rem;
-  color: var(--theme-muted, #8a8880);
+  font: 600 11.5px/1.3 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--gray);
 }
-
 .shared-note-card__text {
-  margin: 0 0 0.32rem;
-  font-size: 0.82rem;
+  margin: 0 0 6px;
+  font-size: 16px;
   line-height: 1.5;
-  color: var(--theme-muted, #a59f93);
+  color: var(--dark);
   white-space: pre-wrap;
 }
 
-/* ---- Dark mode overrides (dark is now default) ---- */
-:global(:root[data-theme='dark']) .start-screen .animal-card {
-  background: color-mix(in srgb, var(--group-accent-soft, #fafafa) 18%, rgba(20, 20, 20, 0.88)) !important;
-  color: color-mix(in srgb, var(--group-text, #333) 18%, white 82%) !important;
-  border-color: color-mix(in srgb, var(--group-accent-border, #2f6b4f) 52%, rgba(255, 255, 255, 0.08)) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--group-accent-border, #2f6b4f) 28%, transparent),
-    0 10px 24px rgba(0, 0, 0, 0.3) !important;
+@media (max-width: 720px) {
+  .animal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
+  .soon { width: calc((100% - 14px) / 2); }
 }
 
-:global(:root[data-theme='dark']) .start-screen .animal-card:hover {
-  background: var(--group-accent, #e0e0e0) !important;
-  color: #fff !important;
-  border-color: var(--group-accent, #2f6b4f) !important;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--group-accent, #2f6b4f) 30%, transparent),
-    0 14px 28px rgba(0, 0, 0, 0.34) !important;
-}
-
-:global(:root[data-theme='dark']) .start-screen .shared-note-card__image {
-  background: var(--theme-surface-strong, #0a0a0a);
-  border-color: var(--group-accent, #2f6b4f);
-}
-
-/* ---- Light mode overrides ---- */
-:global(:root:not([data-theme='dark'])) .start-screen .shared-notes {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-color: rgba(214, 196, 180, 0.6);
-}
-
-:global(:root:not([data-theme='dark'])) .start-screen .shared-notes__title {
-  color: #3e2723;
-}
-
-:global(:root:not([data-theme='dark'])) .start-screen .shared-notes__copy,
-:global(:root:not([data-theme='dark'])) .start-screen .shared-notes__status {
-  color: #7a6253;
-}
-
-:global(:root:not([data-theme='dark'])) .start-screen .shared-note-card {
-  background: rgba(255, 255, 255, 0.8);
-  border-color: rgba(232, 217, 205, 0.9);
-}
-
-:global(:root:not([data-theme='dark'])) .start-screen .shared-note-card__animal {
-  color: #4c3527;
-}
-
-:global(:root:not([data-theme='dark'])) .start-screen .shared-note-card__text {
-  color: #43352e;
-}
-
-:global(:root:not([data-theme='dark'])) .start-screen .shared-note-card__date,
-:global(:root:not([data-theme='dark'])) .start-screen .shared-note-card__author {
-  color: #8f7a6c;
-}
-
-:global(:root:not([data-theme='dark'])) .start-screen .carousel__dot {
-  background: rgba(141, 110, 99, 0.24);
-}
-
-:global(:root:not([data-theme='dark'])) .start-screen .carousel__dot--active {
-  background: #2f6b4f;
-}
-
-:global(:root:not([data-theme='dark'])) .start-mission {
-  color: #6f4e37;
-}
-
-:global(:root:not([data-theme='dark'])) .start-prompt {
-  color: #6f4e37;
-}
-
-/* single-column for very narrow screens */
-@media (max-width: 280px) {
-  .animal-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 560px) {
+  .start-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 58px;
   }
+  .stickers {
+    order: -1;
+    min-height: 0;
+    height: 112px;
+    margin: 0 -6px 10px;
+  }
+  .start-hero__text { position: static; }
+  .start-logo { position: absolute; top: 26px; left: 18px; width: 70px; margin: 0; z-index: 3; }
+  .sticker { width: 86px; }
+  .sticker--1 { top: 4px; right: 4px; left: auto; }
+  .sticker--2 { top: 14px; right: 108px; width: 92px; }
+  .sticker--3 { display: none; }
+  .animal-card__count { font-size: 10px; }
 }
 
-@media (max-width: 520px) {
-  .shared-notes {
-    padding: 0.9rem;
-  }
-
-  .shared-note-card {
-    padding: 0.68rem 0.7rem;
-  }
+@media (max-width: 300px) {
+  .animal-grid { grid-template-columns: minmax(0, 1fr); }
+  .soon { width: 100%; }
 }
 </style>

@@ -9,7 +9,7 @@ export const CHARACTERISTIC_DEFINITIONS = [
   {
     key: 'aktivitaet',
     icon: '⚡',
-    label: 'Aktivitaet'
+    label: 'Aktivität'
   },
   {
     key: 'neugier',

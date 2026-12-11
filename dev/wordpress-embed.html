@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Test page for `npm run dev`: http://localhost:5173/tiere-von-bullerbyn/dev/wordpress-embed.html
+     Mimics veganbullerbyn.de/tiere-erkennen/: some page above and below, and the iframe with the same
+     embed code as on the WordPress page (the frame grows with its content and never scrolls itself). -->
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test: Tiere erkennen im WordPress-Rahmen</title>
+  <style>
+    body { margin: 0; font: 18px/1.6 system-ui, sans-serif; background: #fff; color: #54595f; }
+    .site-header { height: 120px; display: flex; align-items: center; padding: 0 24px; background: #f7e8d1; border-bottom: 3px solid #000; font-weight: 600; }
+    .ast-container { max-width: 1240px; margin: 0 auto; padding: 40px 20px; }
+    .site-footer { height: 360px; background: #383530; color: #f7e8d1; padding: 40px 24px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">Vegan Bullerbyn (Kopf der WordPress-Seite, nachgestellt)</header>
+  <div class="ast-container">
+    <!-- from here: the embed code of the WordPress page, unchanged except for src -->
+    <iframe id="pig-id-frame" src="/tiere-von-bullerbyn/" style="width: 100%; border: none; display: block; min-height: 600px; background: #f9f1e7;" scrolling="no">
+    </iframe>
+    <script>
+      (function() {
+        var frame = document.getElementById('pig-id-frame');
+        frame.onload = function() {
+          var doc = frame.contentDocument;
+          function resize() {
+            frame.style.height = '0px';
+            var h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight,
+                             doc.body.offsetHeight, doc.documentElement.offsetHeight);
+            frame.style.height = h + 'px';
+          }
+          resize();
+          new MutationObserver(resize).observe(doc.body, { childList: true, subtree: true, attributes: true });
+          new ResizeObserver(resize).observe(doc.documentElement);
+        };
+      })();
+    </script>
+    <!-- end of the embed code -->
+  </div>
+  <footer class="site-footer">Fuß der WordPress-Seite (nachgestellt)</footer>
+</body>
+</html>

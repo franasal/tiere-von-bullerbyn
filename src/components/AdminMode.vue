@@ -136,7 +136,7 @@
     </template>
 
     <template v-else>
-      <AdminNotesModeration :admin-password="adminPassword" :animal-info="animalInfo" />
+      <AdminNotesModeration :animal-info="animalInfo" />
     </template>
 
     <button class="back-button" @click="$emit('back')">← Zurück</button>
@@ -159,8 +159,7 @@ import {
 } from '../composables/useAdminPhotos.js';
 
 const props = defineProps({
-  animalInfo: { type: Object, required: true },
-  adminPassword: { type: String, default: '' }
+  animalInfo: { type: Object, required: true }
 });
 
 defineEmits(['back', 'lock']);
@@ -172,7 +171,9 @@ const urlInputs = reactive({});
 const refreshKey = ref(0);
 
 function getAnimalImage(name) {
-  return props.animalInfo[name]?.image_url || '';
+  const url = props.animalInfo[name]?.image_url || '';
+  // local photos live under the app's base path (/tiere-erkennungsapp/ on the website)
+  return url.startsWith('/') ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${url}` : url;
 }
 
 function toggleExpand(name) {
@@ -681,4 +682,44 @@ function doImport(event) {
     grid-template-columns: 1fr;
   }
 }
+/* ── Neues Design (Dezember 2026): gleiche Farben, Schriften und Kanten wie der Rest der App ── */
+.admin { padding: 30px clamp(18px, 4vw, 32px) 0; color: var(--gray); }
+.admin-hero, .panel-section, .animal-block, .photo-preview, .preview-details {
+  background: var(--white) !important;
+  border: var(--b) !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 var(--black) !important;
+}
+.admin-title, .section-title { font-family: var(--disp); font-weight: 400; color: var(--black); }
+.admin-title { font-size: clamp(34px, 6vw, 46px); }
+.section-title { font-size: 26px; }
+.admin-kicker, .animal-status, .admin-hint, .panel-copy, .trait-hint { color: var(--gray); }
+.animal-header { background: var(--cream) !important; border-radius: 0 !important; color: var(--black); }
+.tab-btn, .filter-btn, .action-btn, .lock-btn, .back-button, .url-save-btn, .upload-btn, .remove-btn {
+  border: var(--b2) !important;
+  border-radius: 0 !important;
+  background: var(--white) !important;
+  color: var(--black) !important;
+  box-shadow: 3px 3px 0 var(--black);
+  font-family: var(--txt);
+  font-weight: 600;
+}
+.tab-btn.active, .filter-btn.active, .action-btn, .url-save-btn {
+  background: var(--black) !important;
+  color: var(--cream) !important;
+}
+.remove-btn:hover, .lock-btn:hover, .back-button:hover, .tab-btn:hover:not(.active), .filter-btn:hover:not(.active) {
+  background: var(--cream) !important;
+}
+.desc-input, .url-input, .login-input {
+  border: var(--b2) !important;
+  border-radius: 0 !important;
+  background: var(--cream3) !important;
+  color: var(--black) !important;
+  font-family: var(--txt);
+}
+.admin-thumb, .preview-img { border-radius: 0 !important; border: var(--b2) !important; }
+.status-dot.done { background: var(--black); }
+.status-dot.missing { background: var(--white); border: 2px solid var(--black); }
+.lock-btn { flex-shrink: 0; }
 </style>

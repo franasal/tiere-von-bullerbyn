@@ -1,13 +1,13 @@
 <template>
   <section v-if="entries.length" class="background-facts">
-    <h3 class="background-facts__title">Hintergrund</h3>
+    <h3 class="sec-title background-facts__title">Hintergrund</h3>
     <div class="background-facts__grid">
       <article
         v-for="entry in entries"
         :key="entry.key"
         class="background-facts__item"
       >
-        <span class="background-facts__icon">{{ entry.icon }}</span>
+        <span class="background-facts__icon" aria-hidden="true">{{ entry.icon }}</span>
         <div class="background-facts__body">
           <span class="background-facts__label">{{ entry.label }}</span>
           <span class="background-facts__value">{{ entry.value }}</span>
@@ -41,68 +41,30 @@ const entries = computed(() => FACT_DEFINITIONS
 </script>
 
 <style scoped>
-.background-facts {
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: .75rem;
-  padding: .8rem .85rem;
-  background: rgba(255, 250, 244, .9);
-  border: 1px solid #f0dcc8;
-  border-radius: 12px;
-}
-
-.background-facts__title {
-  margin: 0 0 .55rem;
-  font-size: .88rem;
-  color: #6d4c41;
-}
-
+.background-facts { width: 100%; }
+/* tiles separated by black lines, like the values grid on the website */
 .background-facts__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .5rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 3px;
+  background: var(--black);
+  border: var(--b);
+  box-shadow: 8px 8px 0 var(--cream);
 }
-
 .background-facts__item {
   display: flex;
   align-items: flex-start;
-  gap: .5rem;
-  padding: .55rem .6rem;
-  background: rgba(255, 255, 255, .82);
-  border: 1px solid #ecd9c8;
-  border-radius: 10px;
+  gap: 10px;
+  padding: 14px 14px 16px;
+  background: var(--white);
 }
-
-.background-facts__icon {
-  font-size: 1rem;
-  line-height: 1;
-  margin-top: .08rem;
-}
-
-.background-facts__body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
+.background-facts__icon { font-size: 20px; line-height: 1.1; flex-shrink: 0; }
+.background-facts__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .background-facts__label {
-  font-size: .66rem;
-  font-weight: 700;
-  letter-spacing: .04em;
+  font: 600 11px/1.2 var(--txt);
   text-transform: uppercase;
-  color: #8d6e63;
+  letter-spacing: .08em;
+  color: var(--gray);
 }
-
-.background-facts__value {
-  font-size: .8rem;
-  line-height: 1.4;
-  color: #3e2723;
-  word-break: break-word;
-}
-
-@media (max-width: 520px) {
-  .background-facts__grid {
-    grid-template-columns: 1fr;
-  }
-}
+.background-facts__value { font: 500 17px/1.3 var(--txt); color: var(--black); overflow-wrap: anywhere; }
 </style>

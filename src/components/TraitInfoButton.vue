@@ -9,11 +9,11 @@
       i
     </button>
 
-    <div v-if="open" class="trait-info-overlay" @click.self="open = false">
-      <div class="trait-info-dialog">
+    <div v-if="open" class="overlay trait-info-overlay" @click.self="open = false">
+      <div class="dialog trait-info-dialog" role="dialog" aria-modal="true">
         <button
           type="button"
-          class="trait-info-close"
+          class="x-btn trait-info-close"
           aria-label="Schließen"
           @click="open = false"
         >
@@ -45,113 +45,42 @@ const buttonLabel = computed(() => props.label || 'Info anzeigen');
 </script>
 
 <style scoped>
-.trait-info {
-  display: inline-flex;
-  align-items: center;
-}
-
+.trait-info { display: inline-flex; }
 .trait-info-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.2rem;
-  height: 1.2rem;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(62, 39, 35, 0.1);
-  color: #5d4037;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.trait-info-inline {
-  position: absolute;
-  right: 0.55rem;
-  bottom: 0.55rem;
-}
-
-.trait-info-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
-  padding: 1rem;
-  background: rgba(20, 14, 18, 0.7);
+  padding: 0;
+  border: var(--b2);
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--black);
+  font: 600 italic 16px/1 Georgia, serif;
+  box-shadow: 2px 2px 0 var(--black);
 }
-
-.trait-info-dialog {
-  position: relative;
-  width: min(calc(100vw - 1.5rem), 30rem);
-  max-height: min(82vh, 36rem);
-  overflow: auto;
-  padding: 0.8rem;
-  border-radius: 12px;
-  background: #fffaf7;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
-}
-
-.trait-info-close {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
-  width: 2rem;
-  height: 2rem;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(62, 39, 35, 0.08);
-  color: #4e342e;
-  font-size: 1.2rem;
-  cursor: pointer;
-  z-index: 2;
-}
-
+.trait-info-button:hover { background: var(--black); color: var(--cream); }
+.trait-info-dialog { width: min(520px, 100%); padding: 12px 12px 16px; }
+.trait-info-image-wrap { position: relative; }
 .trait-info-image {
   display: block;
   width: 100%;
-  max-height: 26rem;
-  border-radius: 10px;
+  max-height: calc(var(--vp-h) - 180px);
   object-fit: contain;
+  border: var(--b2);
+  background: var(--white);
 }
-
-.trait-info-image-wrap {
-  position: relative;
-}
-
 .trait-info-credit-overlay {
   position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  padding: 0.18rem 0.3rem;
-  border-radius: 6px;
-  background: rgba(20, 14, 18, 0.5);
-  color: #fdf5f9;
-  font-size: 0.62rem;
-  line-height: 1.15;
+  right: 8px;
+  bottom: 8px;
+  max-width: 12rem;
+  padding: 3px 6px;
+  background: var(--black);
+  color: var(--cream);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: right;
 }
-
-.trait-info-caption {
-  margin: 0.75rem 0 0;
-  color: #5d4037;
-  font-size: 0.88rem;
-  line-height: 1.45;
-}
-
-@media (max-width: 520px) {
-  .trait-info-overlay {
-    padding: 0.75rem;
-  }
-
-  .trait-info-dialog {
-    width: min(calc(100vw - 1.5rem), 28rem);
-    padding: 0.7rem;
-  }
-
-  .trait-info-image {
-    max-height: 60vh;
-  }
-}
+.trait-info-caption { margin: 12px 4px 0; font-size: 16px; line-height: 1.45; color: var(--dark); }
 </style>

@@ -1,21 +1,26 @@
 <template>
   <div class="steckbrief" v-if="visibleSteps.length">
     <div class="steckbrief-header">
-      <span class="steckbrief-title">Erkannte Merkmale</span>
+      <span class="steckbrief-title eyebrow">Erkannte Merkmale</span>
     </div>
     <TransitionGroup name="trait-row" tag="ul" class="trait-list">
       <li
         v-for="s in visibleSteps"
         :key="s.originalIndex"
         class="trait-row"
+        role="button"
+        tabindex="0"
+        :title="`Zurück zu „${resolveCategory(s)}“`"
         @click="$emit('undoTo', s.originalIndex)"
+        @keydown.enter.prevent="$emit('undoTo', s.originalIndex)"
+        @keydown.space.prevent="$emit('undoTo', s.originalIndex)"
       >
         <span class="trait-icon">{{ traitMeta[s.questionKey]?.icon || '?' }}</span>
         <span class="trait-body">
           <span class="trait-category">{{ resolveCategory(s) }}</span>
           <span class="trait-value">{{ resolveLabel(s) }}</span>
         </span>
-        <span class="trait-undo" title="Zurück zu diesem Schritt">×</span>
+        <span class="trait-undo" aria-hidden="true">×</span>
       </li>
     </TransitionGroup>
   </div>
@@ -50,107 +55,72 @@ function resolveCategory(step) {
 </script>
 
 <style scoped>
-.steckbrief {
-  background: linear-gradient(135deg, #fdf5f9, #fce4ec);
-  border: 1px solid #f8bbd0;
-  border-radius: 8px;
-  padding: .6rem .75rem;
-  margin-bottom: .75rem;
-}
-.steckbrief-header {
-  display: flex; align-items: center; gap: .4rem;
-  margin-bottom: .4rem;
-}
-.steckbrief-title {
-  font-size: .85rem; font-weight: 700; color: #5d4037;
-  letter-spacing: .02em;
-}
+.steckbrief { margin-bottom: 22px; }
+.steckbrief-header { margin-bottom: 10px; }
 
 .trait-list {
-  list-style: none; margin: 0; padding: 0;
-  display: flex; flex-direction: column; gap: .3rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .trait-row {
-  display: flex; align-items: center; gap: .5rem;
-  padding: .35rem .5rem;
-  background: var(--theme-surface-soft, rgba(255, 255, 255, 0.04));
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 8px 6px 10px;
+  border: var(--b2);
+  background: var(--cream);
+  color: var(--black);
   cursor: pointer;
-  transition: background .2s ease, box-shadow .2s ease;
+  box-shadow: 3px 3px 0 var(--black);
+  transition: background .15s, color .15s, transform .15s;
 }
-.trait-row:hover {
-  background: var(--theme-control-hover, rgba(255, 255, 255, 0.06));
-  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+.trait-row:nth-child(odd) { transform: rotate(-.8deg); }
+.trait-row:nth-child(even) { transform: rotate(.8deg); }
+.trait-row:hover,
+.trait-row:focus-visible {
+  background: var(--black);
+  color: var(--cream);
+  transform: none;
 }
 
-.trait-icon { font-size: 1.05rem; flex-shrink: 0; width: 1.5rem; text-align: center; }
-
-.trait-body { flex: 1; min-width: 0; }
+.trait-icon { font-size: 18px; line-height: 1; flex-shrink: 0; }
+.trait-body { min-width: 0; line-height: 1.15; }
 .trait-category {
   display: block;
-  font-size: .7rem; color: #8d6e63;
-  text-transform: uppercase; letter-spacing: .04em;
-  line-height: 1.2;
+  font: 600 10.5px/1.2 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  opacity: .75;
 }
 .trait-value {
   display: block;
-  font-size: .88rem; font-weight: 600; color: #3e2723;
-  line-height: 1.3;
+  font: 500 15px/1.2 var(--txt);
 }
-
 .trait-undo {
-  font-size: .9rem; color: #bbb; flex-shrink: 0;
-  transition: color .15s ease;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: var(--b2);
+  border-color: currentColor;
+  font: 600 15px/1 var(--txt);
 }
-.trait-row:hover .trait-undo { color: #c62828; }
 
-/* Transition for new rows */
-.trait-row-enter-active { animation: traitSlideIn .25s ease; }
-.trait-row-leave-active { animation: traitSlideOut .2s ease; }
+.trait-row-enter-active { animation: traitIn .28s cubic-bezier(.2, 1.4, .4, 1); }
+.trait-row-leave-active { animation: traitOut .16s ease; }
 .trait-row-move { transition: transform .25s ease; }
-
-@keyframes traitSlideIn {
-  from { opacity: 0; transform: translateX(-10px); }
-  to   { opacity: 1; transform: translateX(0); }
+@keyframes traitIn {
+  from { opacity: 0; transform: scale(.6) rotate(-6deg); }
+  to { opacity: 1; }
 }
-@keyframes traitSlideOut {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(10px); }
-}
-
-/* ── Dark mode ── */
-:global(:root[data-theme='dark']) .steckbrief {
-  background: linear-gradient(135deg, var(--theme-surface, rgba(18, 20, 26, 0.92)), var(--theme-surface-soft, rgba(24, 27, 35, 0.92)));
-  border-color: var(--theme-border, #2a2e37);
-}
-
-:global(:root[data-theme='dark']) .steckbrief-title {
-  color: var(--theme-text, #f3eee8);
-}
-
-:global(:root[data-theme='dark']) .trait-row {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-:global(:root[data-theme='dark']) .trait-row:hover {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-:global(:root[data-theme='dark']) .trait-category {
-  color: var(--theme-muted, #a89f98);
-}
-
-:global(:root[data-theme='dark']) .trait-value {
-  color: var(--theme-text, #f3eee8);
-}
-
-:global(:root[data-theme='dark']) .trait-undo {
-  color: #666;
-}
-
-:global(:root[data-theme='dark']) .trait-row:hover .trait-undo {
-  color: #ff8a80;
+@keyframes traitOut {
+  to { opacity: 0; transform: scale(.8); }
 }
 </style>

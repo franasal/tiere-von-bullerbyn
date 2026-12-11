@@ -43,53 +43,34 @@ const shouldMirror = computed(() =>
 
 <style scoped>
 .progress-wrap {
-  display: grid;
-  gap: .25rem;
-  padding-top: .55rem;
+  padding-top: 14px;
 }
 .progress-track {
-  width: 100%; height: 14px;
-  background: rgba(0,0,0,.06);
-  border-radius: 999px;
-  overflow: visible;
   position: relative;
+  width: 100%;
+  height: 16px;
+  border: var(--b2);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(0, 0, 0, .08) 18px 20px),
+    var(--white);
 }
 .progress-fill {
-  height: 100%;
-  background-image:
-    linear-gradient(
-      90deg,
-      #ff4d6d 0%,
-      #ff9e00 18%,
-      #ffd60a 34%,
-      #6ecb63 50%,
-      #32c5ff 68%,
-      #6c63ff 84%,
-      #c77dff 100%
-    );
-  background-size: 180% 100%;
-  border-radius: 999px;
-  transition: width .35s ease;
   position: relative;
+  height: 100%;
   min-width: 0;
-  animation: rainbowSlide 4s linear infinite;
+  background:
+    repeating-linear-gradient(-45deg, var(--black) 0 6px, var(--dark) 6px 12px);
+  transition: width .45s var(--ease);
 }
 .progress-animal {
   position: absolute;
-  right: -8px;
+  right: -12px;
   top: 0;
   transform: translateY(-62%);
-  font-size: 1.38rem;
+  font-size: 26px;
   line-height: 1;
-  filter: drop-shadow(0 2px 3px rgba(0,0,0,.2));
 }
-
 .progress-animal--mirrored {
   transform: translateY(-62%) scaleX(-1);
-}
-
-@keyframes rainbowSlide {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 100% 50%; }
 }
 </style>

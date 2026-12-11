@@ -4,14 +4,12 @@
     <AdminMode
       v-if="adminMode && adminUnlocked"
       :animal-info="animalInfo"
-      :admin-password="adminSessionPassword"
       @back="adminMode = false"
       @lock="lockAdminAccess"
     />
 
     <AdminAccessGate
       v-else-if="adminMode"
-      :security-info="adminSecurityInfo"
       @back="adminMode = false"
       @unlock="handleAdminUnlock"
     />
@@ -50,16 +48,20 @@
     />
 
     <!-- Identification flow -->
-    <div v-else-if="appView === 'identify'" class="identify-view" :style="currentThemeStyle">
-      <h1 class="identify-title">
-        <template v-if="selectedAnimal === 'pigs'">Schweine</template>
-        <template v-else>{{ formatSpecies(selectedAnimal) }}</template>
-      </h1>
+    <div v-else-if="appView === 'identify'" class="identify-view">
+      <header class="identify-head tear-cream2">
+        <span class="stamp">{{ resultName ? 'Gefunden!' : showComparison ? 'Fast geschafft' : 'Wer ist das?' }}</span>
+        <h1 class="identify-title">
+          <template v-if="selectedAnimal === 'pigs'">Schweine</template>
+          <template v-else>{{ formatSpecies(selectedAnimal) }}</template>
+        </h1>
+      </header>
 
+      <div class="identify-body">
       <ChoicesTrail :steps="steps" @undoTo="undoTo" />
 
       <div v-if="!showComparison && !resultName && currentCandidateCards.length > 1" class="candidate-gallery">
-        <span class="candidate-label">Noch möglich ({{ currentCandidateCards.length }}):</span>
+        <span class="candidate-label eyebrow">Noch möglich ({{ currentCandidateCards.length }})</span>
         <div class="candidate-thumbs">
           <div
             v-for="candidate in currentCandidateCards"
@@ -85,9 +87,9 @@
           @select="selectFromComparison"
         />
         <div class="navigation-buttons three-col">
-          <button class="back-button" @click="goBack">← Zurück</button>
-          <button class="restart-button" @click="restart">Nochmal</button>
-          <button class="reset-button" @click="reset">Start</button>
+          <button class="btn ghost sm back-button" @click="goBack">← Zurück</button>
+          <button class="btn light sm restart-button" @click="restart">Nochmal</button>
+          <button class="btn light sm reset-button" @click="reset">Start</button>
         </div>
       </template>
 
@@ -106,9 +108,9 @@
           @showProfile="showProfileFromResult"
         />
         <div class="navigation-buttons three-col">
-          <button class="back-button" @click="goBack">← Zurück</button>
-          <button class="restart-button" @click="restart">Nochmal</button>
-          <button class="reset-button" @click="reset">Start</button>
+          <button class="btn ghost sm back-button" @click="goBack">← Zurück</button>
+          <button class="btn light sm restart-button" @click="restart">Nochmal</button>
+          <button class="btn light sm reset-button" @click="reset">Start</button>
         </div>
       </template>
 
@@ -124,9 +126,10 @@
         @reset="reset"
       />
 
-      <button class="browse-link" @click="appView = 'gallery'; pushHistoryState('gallery')">
+      <button class="more browse-link" @click="appView = 'gallery'; pushHistoryState('gallery')">
         Alle {{ formatSpecies(selectedAnimal) }} kennenlernen →
       </button>
+      </div>
     </div>
 
     <footer class="app-footer">
@@ -177,11 +180,10 @@ import {
   fetchFromGoogle
 } from '../composables/useAnimalData.js';
 import {
-  getAdminSecurityInfo,
   isAdminUnlocked,
   lockAdmin
 } from '../composables/useAdminAuth.js';
-import { signOutFirebase } from '../lib/firebase.js';
+import { scrollAppTop } from '../lib/embed.js';
 import { getAnimalCharacteristics } from '../data/animalCharacteristics.js';
 import {
   buildPigQuestionNode,
@@ -196,7 +198,6 @@ import {
   getDifferentiatingTraits
 } from '../data/pigTraitAnalysis.js';
 import { getQuestionCueGallery, getCueImageForAnimalAndQuestion } from '../data/pigCues.js';
-import { getThemeVars } from '../data/speciesThemes.js';
 
 export default {
   name: 'AnimalIdentifier',
@@ -226,8 +227,6 @@ export default {
       comparisonTraits: [],
       adminMode: false,
       adminUnlocked: false,
-      adminSessionPassword: '',
-      adminSecurityInfo: getAdminSecurityInfo(),
     };
   },
   computed: {
@@ -324,18 +323,15 @@ export default {
       }
 
       return this.appView;
-    },
-    currentThemeStyle() {
-      return getThemeVars(this.selectedAnimal);
     }
   },
   watch: {
     appView() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollAppTop();
     },
     resultName(next) {
       if (!next) return;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollAppTop();
     }
   },
   async mounted() {
@@ -410,15 +406,12 @@ export default {
       window.history.back();
     },
 
-    handleAdminUnlock(password) {
+    handleAdminUnlock() {
       this.adminUnlocked = true;
-      this.adminSessionPassword = password || '';
     },
 
     async lockAdminAccess() {
-      lockAdmin();
-      this.adminSessionPassword = '';
-      await signOutFirebase().catch(() => {});
+      await lockAdmin();
       this.adminUnlocked = false;
       this.adminMode = false;
     },
@@ -788,7 +781,7 @@ export default {
         goat: 'Ziegen',
         sheep: 'Schafe',
         equine: 'Esel & Ponys',
-        cow: 'Kühe',
+        cow: 'Rinder',
         dog: 'Hunde & Katzen'
       };
       return map[key] || key;
@@ -815,208 +808,115 @@ export default {
 <style scoped>
 .container {
   position: relative;
-  width: min(100%, 500px);
-  margin: 2rem auto;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  padding: 1rem 1rem 5.5rem;
-  border: 1px solid var(--theme-border, rgba(255, 255, 255, 0.08));
-  border-radius: var(--radius, 16px);
-  background: var(--theme-surface, rgba(20, 20, 20, 0.92));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  color: var(--theme-text, #e8e6e1);
-  box-sizing: border-box;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.15);
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: 0 0 8px;
+  color: var(--gray);
+  background: var(--cream2);
 }
 
+/* ---- Footer ---- */
 .app-footer {
-  position: absolute;
-  left: 1rem;
-  right: 1rem;
-  bottom: 0.6rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin: 44px clamp(18px, 4vw, 40px) 18px;
+  padding-top: 18px;
+  border-top: var(--b);
 }
-
 .app-credit {
   margin: 0;
-  font-size: 0.72rem;
-  color: color-mix(in srgb, var(--theme-text, #2d221b) 82%, var(--theme-muted, #6f4e37));
-  text-align: right;
+  font: 600 12px/1.4 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--gray);
 }
-
 .app-credit__link {
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
-  margin-left: 0.2rem;
-  padding: 0.14rem 0.42rem;
-  border-radius: 999px;
-  color: color-mix(in srgb, var(--theme-accent, #2f6b4f) 72%, var(--theme-text, #2d221b));
-  background: color-mix(in srgb, var(--theme-accent, #2f6b4f) 14%, var(--theme-surface-soft, rgba(255, 255, 255, 0.78)));
+  gap: 6px;
+  margin-left: 6px;
+  padding: 5px 8px;
+  border: var(--b2);
+  background: var(--white);
+  color: var(--black);
   text-decoration: none;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent, #2f6b4f) 42%, var(--theme-border, #decbbb));
-  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 3px 3px 0 var(--black);
+  transition: transform .14s, box-shadow .14s;
 }
-
 .app-credit__link:hover,
 .app-credit__link:focus-visible {
-  color: var(--theme-text, #2d221b);
-  background: color-mix(in srgb, var(--theme-accent, #2f6b4f) 20%, var(--theme-surface-soft, rgba(255, 255, 255, 0.78)));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent, #2f6b4f) 58%, var(--theme-border, #decbbb));
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--black);
 }
-
 .app-credit__logo {
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 16px;
+  height: 16px;
   display: block;
-  border-radius: 4px;
   object-fit: cover;
 }
+.app-credit__name { text-transform: none; letter-spacing: .02em; }
 
-.app-credit__name {
-  font-weight: 700;
+/* ---- Identify flow ---- */
+.identify-head {
+  padding: 26px clamp(18px, 4vw, 40px) 50px;
+  background: var(--cream);
 }
-
-@media (max-width: 520px) {
-  .container {
-    margin: 0.75rem auto;
-    padding: 0.85rem 0.85rem 5.25rem;
-  }
-
-  .app-footer {
-    gap: 0.6rem;
-  }
-
-  .app-credit {
-    max-width: 52%;
-  }
-}
-
-/* Candidate thumbnail gallery */
-.candidate-gallery { margin: 0 0 1rem; }
+.identify-head .stamp { margin-bottom: 14px; }
 .identify-title {
-  margin: 0 0 1rem;
-  font-family: 'Survivant', Inter, sans-serif;
-  font-size: clamp(2.2rem, 5vw, 3rem);
-  line-height: 1.05;
+  font-size: clamp(50px, 11vw, 96px);
+  line-height: .92;
+  letter-spacing: -.01em;
+}
+.identify-body {
+  width: min(100%, 680px);
+  margin: 0 auto;
+  padding: 26px clamp(18px, 4vw, 32px) 0;
 }
 
-.candidate-label {
-  display: block; font-size: 0.9rem; color: var(--theme-muted, #5d4037); margin-bottom: .4rem;
-}
+/* candidates still possible: small photo stickers */
+.candidate-gallery { margin: 0 0 22px; }
+.candidate-label { margin-bottom: 10px; }
 .candidate-thumbs {
-  display: flex; flex-wrap: wrap; gap: .4rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
 }
 .candidate-thumb {
-  display: flex; flex-direction: column; align-items: center;
-  width: 52px;
-  transition: opacity .3s ease, transform .3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 64px;
 }
 .thumb-img {
-  width: 44px; height: 44px;
-  object-fit: cover; border-radius: 50%;
-  border: 2px solid var(--group-accent-border, #f8bbd0);
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid var(--white);
+  outline: 2px solid var(--black);
+  background: var(--cream);
+  transform: rotate(-4deg);
 }
+.candidate-thumb:nth-child(even) .thumb-img { transform: rotate(4deg); }
 .thumb-name {
-  font-size: .65rem; color: var(--theme-muted, #5d4037);
-  text-align: center; line-height: 1.1; margin-top: 2px;
-}
-
-.option-button, .back-button, .reset-button {
-  display: block; width: 100%;
-  padding: 0.75rem 1rem; margin-top: 0.5rem;
-  min-height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px;
-  cursor: pointer; font-weight: 700; font-size: 0.95rem;
-  transition: background .2s ease, transform .15s ease, box-shadow .2s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.option-button:active, .back-button:active, .reset-button:active {
-  transform: scale(0.98);
-}
-.option-button {
-  background-color: var(--group-accent, #f48fb1);
-  color: var(--group-accent-text, #212121);
-}
-.option-button:hover {
-  background-color: var(--group-accent-strong, #ec407a);
-  color: #fff;
-}
-.back-button {
-  background-color: var(--group-secondary, #d1c4e9);
-  color: var(--group-secondary-text, #4527a0);
-}
-.back-button:hover {
-  background-color: var(--group-secondary-strong, #b39ddb);
-  color: #fff;
-}
-.restart-button {
-  display: block; width: 100%;
-  padding: 0.75rem 1rem; margin-top: 0.5rem;
-  min-height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px;
-  cursor: pointer; font-weight: 700; font-size: 0.95rem;
-  transition: background .2s ease, transform .15s ease, box-shadow .2s ease;
-  -webkit-tap-highlight-color: transparent;
-  background-color: var(--group-tertiary, #ffccbc);
-  color: var(--group-tertiary-text, #5d4037);
-}
-.restart-button:hover {
-  background-color: var(--group-tertiary-strong, #ffab91);
-  color: #fff;
-}
-.restart-button:active { transform: scale(0.98); }
-.reset-button {
-  background-color: var(--group-tertiary, #b0bec5);
-  color: var(--group-tertiary-text, #37474f);
-}
-.reset-button:hover {
-  background-color: var(--group-tertiary-strong, #90a4ae);
-  color: #fff;
+  margin-top: 5px;
+  font: 600 10px/1.15 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--black);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .navigation-buttons {
-  display: flex; justify-content: space-between; gap: 1rem; margin-top: 1rem;
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
 }
-.navigation-buttons button { flex: 1; }
-.navigation-buttons.three-col button { flex: 1; min-width: 0; }
+.navigation-buttons .btn { flex: 1 1 0; padding-inline: 8px; }
 
-/* Browse link */
-.browse-link {
-  display: block; width: 100%; margin-top: 1rem;
-  padding: .65rem; border: 1px solid var(--browse-link-border, var(--group-link-border, rgba(255, 255, 255, 0.15))); border-radius: 999px;
-  background: var(--browse-link-bg, var(--group-link-bg, rgba(255, 255, 255, 0.03))); color: var(--browse-link-text, var(--group-secondary-text, #2e7d32));
-  font-size: .85rem; font-weight: 600; cursor: pointer;
-  text-align: center;
-  transition: background .2s ease, border-color .2s ease, transform .15s ease;
-}
-.browse-link:hover {
-  background: var(--browse-link-hover-bg, var(--group-link-hover, rgba(255, 255, 255, 0.06)));
-  border-color: var(--question-box-border, var(--group-accent-strong, #66bb6a));
-  transform: translateY(-1px);
-}
-
-/* Species sub-menu */
-.species-menu {
-  display: flex; flex-direction: column; align-items: center; text-align: center;
-}
-.species-menu h2 { margin: 0 0 .75rem; font-size: 1.4rem; color: var(--theme-text, #3e2723); }
-.menu-options {
-  display: flex; flex-direction: column; gap: .5rem; width: 100%; max-width: 300px;
-  margin-bottom: 1rem;
-}
-.menu-btn {
-  display: block; width: 100%;
-  padding: .85rem 1rem; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 999px;
-  font-weight: 700; font-size: .95rem; cursor: pointer;
-  transition: background .2s ease, transform .15s ease;
-}
-.menu-btn:active { transform: scale(0.98); }
-.identify-btn { background-color: #f48fb1; color: #212121; }
-.identify-btn:hover { background-color: #ec407a; color: #fff; }
-.browse-btn { background-color: #c8e6c9; color: #2e7d32; }
-.browse-btn:hover { background-color: #a5d6a7; color: #fff; }
+.browse-link { margin-top: 26px; }
 </style>

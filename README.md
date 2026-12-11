@@ -1,5 +1,27 @@
 # Bullerbyn Pig ID
 
+## Live-Version auf veganbullerbyn.de
+
+Die App läuft auf https://veganbullerbyn.de/tiere-erkennen/ in einem iframe. Die Dateien liegen auf dem WordPress-Server unter `/tiere-erkennungsapp/` (nicht GitHub Pages).
+
+```bash
+npm run build:wp          # baut nach dist-wordpress/ mit Basis /tiere-erkennungsapp/
+```
+
+Dafür muss `.env.local` mit den Firebase-Werten da sein, sonst sind die Besucher*innennotizen in der gebauten App abgeschaltet. Den Inhalt von `dist-wordpress/` dann nach `/tiere-erkennungsapp/` hochladen (alte `assets/` vorher löschen).
+
+Der iframe-Code auf der WordPress-Seite muss nicht geändert werden. `src/lib/embed.js` hält den Rahmen selbst auf der Höhe des Inhalts (sonst springt die Seite beim Tippen nach oben) und legt Pop-ups in den sichtbaren Teil. Zum Testen: `npm run dev`, dann `/tiere-von-bullerbyn/dev/wordpress-embed.html` öffnen.
+
+## Admin-Zugang
+
+Das Admin-Panel (5× auf das Logo tippen) entsperrt man mit dem Firebase-Admin-Konto: Firebase prüft das Passwort, in der App steht keins. Ein `VITE_ADMIN_PASSWORD` gibt es nicht mehr und gehört auch nicht in `.env.local`.
+
+Die Firestore-Regeln lassen jedes nicht anonyme Konto Notizen löschen. Deshalb in der Firebase-Konsole unter Authentication → Settings → User actions „Enable create (sign-up)“ ausschalten, damit sich niemand selbst ein Konto anlegen kann.
+
+## Design
+
+Seit Dezember 2026 im Stil der neuen Vegan.Bullerbyn-Website (Entwurf vgn.earth/neuevbullerbyn): Fredericka the Great + Barlow (selbst gehostet in `src/assets/fonts/`, keine Anfragen an Google), Schwarz / Creme `#F7E8D1` / Grau `#54595F`, harte Kanten, versetzte Schatten, gerissene Papierkante. Gemeinsame Bausteine (`.btn`, `.k`, `.tag`, `.stamp`, `.overlay`, `.dialog`, `.sheet-*`) stehen in `src/style.css`. Kein Dunkelmodus mehr.
+
 The app supports shared visitor notes backed by Firebase Auth, App Check, and Firestore.
 
 ## Characteristic Ratings
@@ -25,7 +47,7 @@ Copy `.env.example` to `.env.local` and fill in the values from your Firebase we
 cp .env.example .env.local
 ```
 
-Set `VITE_FIREBASE_ADMIN_EMAIL` to the dedicated moderator email used for Firestore approval actions. The UI will then ask only for that account's password inside the admin notes tab.
+Set `VITE_FIREBASE_ADMIN_EMAIL` to the dedicated moderator email. The admin lock screen (5× tap on the logo) then asks only for that account's password and signs in with Firebase; without it, the lock screen also asks for the email.
 Set `VITE_FIREBASE_RECAPTCHA_SITE_KEY` to your reCAPTCHA v3 site key for App Check.
 
 ## Firestore Structure

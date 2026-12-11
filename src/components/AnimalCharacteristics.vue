@@ -1,9 +1,9 @@
 <template>
   <div class="characteristics">
-    <h3 class="section-title">Steckbrief</h3>
+    <h3 class="sec-title">Steckbrief</h3>
     <div class="char-rows">
       <div class="char-row" v-for="char in charList" :key="char.key">
-        <span class="char-icon">{{ char.icon }}</span>
+        <span class="char-icon" aria-hidden="true">{{ char.icon }}</span>
         <span class="char-label">{{ char.label }}</span>
         <div class="char-bar-track">
           <div
@@ -20,7 +20,7 @@
       </div>
     </div>
     <div v-if="besonderheiten" class="besonderheiten">
-      <span class="besonderheiten-label">⭐ Besonderheit:</span>
+      <span class="besonderheiten-label">Besonderheit</span>
       <span class="besonderheiten-text">{{ besonderheiten }}</span>
     </div>
   </div>
@@ -47,150 +47,63 @@ const charList = computed(() =>
 </script>
 
 <style scoped>
-.characteristics {
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: .5rem;
-  padding: .6rem .75rem;
-  background: rgba(255, 248, 240, .7);
-  border: 1px solid #ffe0b2;
-  border-radius: 10px;
-}
-
-.section-title {
-  font-size: .9rem;
-  color: #5d4037;
-  margin: 0 0 .5rem;
-}
-
-.char-rows {
-  display: flex;
-  flex-direction: column;
-  gap: .5rem;
-}
-
+.characteristics { width: 100%; }
+.char-rows { display: grid; gap: 12px; }
 .char-row {
   display: grid;
-  grid-template-columns: 1.3rem 7.5rem minmax(0, 1fr);
+  grid-template-columns: 26px minmax(0, 11rem) minmax(0, 1fr);
   align-items: center;
-  gap: .45rem;
-  min-width: 0;
+  gap: 10px;
 }
-
-.char-icon {
-  font-size: .95rem;
-  width: 1.3rem;
-  text-align: center;
-  flex-shrink: 0;
-}
-
+.char-icon { font-size: 20px; line-height: 1; text-align: center; }
 .char-label {
-  font-size: .78rem;
-  color: #6d4c41;
-  width: 7.5rem;
-  font-weight: 600;
-  flex-shrink: 0;
+  font: 600 12.5px/1.25 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--black);
 }
-
+/* five boxes, filled in black */
 .char-bar-track {
   position: relative;
-  width: 100%;
-  min-width: 0;
-  height: 10px;
-  border-radius: 999px;
+  height: 18px;
+  border: var(--b2);
+  background: var(--white);
   overflow: hidden;
-  background: rgba(93, 64, 55, 0.12);
-  border: 1px solid rgba(93, 64, 55, 0.08);
 }
-
 .char-bar-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #f48fb1, #ec407a);
-  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: repeating-linear-gradient(-45deg, var(--black) 0 5px, var(--dark) 5px 10px);
+  transition: width .6s var(--ease);
 }
-
 .char-bar-limit {
   position: absolute;
-  top: -1px;
-  bottom: -1px;
-  width: 1px;
-  background: rgba(255, 248, 240, 0.9);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--black);
   transform: translateX(-50%);
 }
-
-.char-bar-track::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  height: 10px;
-  border-radius: 999px;
-  box-shadow: inset 0 0 0 1px rgba(93, 64, 55, 0.08);
-  pointer-events: none;
-}
-
 .besonderheiten {
-  margin-top: .5rem;
-  padding-top: .45rem;
-  border-top: 1px dashed #ffe0b2;
-  font-size: .82rem;
-  color: #5d4037;
-  line-height: 1.4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 2px dashed var(--black);
+  background: var(--cream3);
 }
-
 .besonderheiten-label {
-  font-weight: 700;
-  margin-right: .3rem;
+  font: 600 12px/1.2 var(--txt);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--black);
 }
+.besonderheiten-text { font-size: 17px; line-height: 1.45; color: var(--dark); }
 
-.besonderheiten-text {
-  font-style: italic;
-}
-
-@media (max-width: 520px) {
-  .char-row {
-    grid-template-columns: 1.3rem minmax(0, 1fr);
-    align-items: center;
-  }
-
-  .char-label {
-    width: auto;
-    min-width: 0;
-  }
-
-  .char-bar-track {
-    grid-column: 2 / 3;
-    margin-top: .1rem;
-  }
-}
-
-/* ── Dark mode ── */
-:global(:root[data-theme='dark']) .characteristics {
-  background: var(--theme-surface, rgba(18, 20, 26, 0.92));
-  border-color: var(--theme-border, #2a2e37);
-}
-
-:global(:root[data-theme='dark']) .section-title {
-  color: var(--theme-text, #f3eee8);
-}
-
-:global(:root[data-theme='dark']) .char-label {
-  color: #d7c3b5;
-}
-
-:global(:root[data-theme='dark']) .char-bar-track {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.04);
-}
-
-:global(:root[data-theme='dark']) .char-bar-limit {
-  background: rgba(18, 20, 26, 0.7);
-}
-
-:global(:root[data-theme='dark']) .besonderheiten {
-  border-top-color: var(--theme-border, #2a2e37);
-  color: var(--theme-text, #f3eee8);
+@media (max-width: 460px) {
+  .char-row { grid-template-columns: 24px minmax(0, 1fr); gap: 4px 10px; }
+  .char-bar-track { grid-column: 2 / 3; }
 }
 </style>

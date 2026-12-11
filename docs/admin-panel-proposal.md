@@ -64,7 +64,7 @@ The current app is a static Vue frontend. A password gate in the client can prev
 
 Short term:
 
-- Protect admin UI with `VITE_ADMIN_PASSWORD`.
+- Protect admin UI with the Firebase admin login (the password is checked by Firebase, never shipped in the bundle).
 - Keep unlocked state only in `sessionStorage`.
 
 Long term:

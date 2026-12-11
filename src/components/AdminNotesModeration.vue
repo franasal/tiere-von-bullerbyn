@@ -12,30 +12,14 @@
     <template v-else>
       <div class="notes-toolbar">
         <p v-if="adminReady" class="panel-copy toolbar-copy">
-          Account verbunden.
+          Angemeldet als {{ adminUser?.email || 'Admin' }}.
         </p>
-        <p v-else class="panel-copy toolbar-copy">
-          Moderation wird automatisch mit dem festen Firebase-Admin-Account verbunden.
-        </p>
-        <button v-if="adminReady" class="lock-btn secondary" @click="logout">Firebase Logout</button>
       </div>
 
-      <p v-if="!configuredAdminEmail" class="notes-error">
-        `VITE_FIREBASE_ADMIN_EMAIL` fehlt in der Umgebung.
-      </p>
-      <p v-else-if="authLoading && !adminReady" class="notes-empty">Moderation wird verbunden ...</p>
       <p v-if="authError" class="notes-error">{{ authError }}</p>
-      <button
-        v-if="configuredAdminEmail && adminPassword && authError && !adminReady"
-        class="action-btn login-btn"
-        :disabled="authLoading"
-        @click="connectWithPanelPassword"
-      >
-        Erneut verbinden
-      </button>
-
       <p v-if="!adminReady" class="notes-error">
-        Notizen sind sichtbar, aber Löschen ist erst möglich wenn der Firebase-Admin-Login erfolgreich ist.
+        Nicht bei Firebase angemeldet: Notizen sind sichtbar, löschen geht nicht.
+        Sperre das Panel mit „Log out“ und entsperre es neu.
       </p>
       <p v-if="notesError" class="notes-error">{{ notesError }}</p>
       <p v-if="loading" class="notes-empty">Notizen werden geladen ...</p>
@@ -71,34 +55,24 @@
 </template>
 
 <script setup>
-import { watch } from 'vue';
 import { formatVisitorNoteAuthor, useAdminNotesModeration } from '../composables/useSharedNotes.js';
-import { configuredAdminEmail } from '../lib/firebase.js';
 
+// angemeldet wird schon am Sperrbildschirm (useAdminAuth.js)
 const props = defineProps({
-  adminPassword: { type: String, default: '' },
   animalInfo: { type: Object, required: true }
 });
 
 const {
   adminUser,
   adminReady,
-  authLoading,
   loading,
   actionId,
   authError,
   notesError,
   groupedNotes,
   firebaseEnabled,
-  login,
-  logout,
   deleteNote
 } = useAdminNotesModeration(props.animalInfo);
-
-async function connectWithPanelPassword() {
-  if (!configuredAdminEmail || !props.adminPassword) return;
-  await login(configuredAdminEmail, props.adminPassword);
-}
 
 const formatAuthor = formatVisitorNoteAuthor;
 
@@ -116,15 +90,6 @@ function formatDate(value) {
     minute: '2-digit'
   });
 }
-
-watch(
-  () => [props.adminPassword, configuredAdminEmail, adminReady.value],
-  async ([adminPassword, adminEmail, isReady]) => {
-    if (!adminPassword || !adminEmail || isReady) return;
-    await login(adminEmail, adminPassword);
-  },
-  { immediate: true }
-);
 </script>
 
 <style scoped>
@@ -221,4 +186,42 @@ watch(
     align-items: stretch;
   }
 }
+/* ── Neues Design (Dezember 2026): gleiche Farben, Schriften und Kanten wie der Rest der App ── */
+.panel-section, .pending-group, .pending-note-card {
+  background: var(--white) !important;
+  border: var(--b) !important;
+  border-radius: 0 !important;
+  box-shadow: 6px 6px 0 var(--black) !important;
+}
+.admin-title, .section-title { font-family: var(--disp); font-weight: 400; color: var(--black); }
+.admin-title { font-size: clamp(34px, 6vw, 46px); }
+.section-title { font-size: 26px; }
+.admin-kicker, .animal-status, .admin-hint, .panel-copy, .trait-hint { color: var(--gray); }
+.animal-header { background: var(--cream) !important; border-radius: 0 !important; color: var(--black); }
+.tab-btn, .filter-btn, .action-btn, .lock-btn, .back-button, .url-save-btn, .upload-btn, .remove-btn {
+  border: var(--b2) !important;
+  border-radius: 0 !important;
+  background: var(--white) !important;
+  color: var(--black) !important;
+  box-shadow: 3px 3px 0 var(--black);
+  font-family: var(--txt);
+  font-weight: 600;
+}
+.tab-btn.active, .filter-btn.active, .action-btn, .url-save-btn {
+  background: var(--black) !important;
+  color: var(--cream) !important;
+}
+.remove-btn:hover, .lock-btn:hover, .back-button:hover, .tab-btn:hover:not(.active), .filter-btn:hover:not(.active) {
+  background: var(--cream) !important;
+}
+.desc-input, .url-input, .login-input {
+  border: var(--b2) !important;
+  border-radius: 0 !important;
+  background: var(--cream3) !important;
+  color: var(--black) !important;
+  font-family: var(--txt);
+}
+.admin-thumb, .preview-img { border-radius: 0 !important; border: var(--b2) !important; }
+.status-dot.done { background: var(--black); }
+.status-dot.missing { background: var(--white); border: 2px solid var(--black); }
 </style>

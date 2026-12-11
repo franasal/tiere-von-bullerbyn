@@ -15,13 +15,13 @@
   <Teleport to="body">
     <div
       v-if="isOpen"
-      class="image-lightbox"
+      class="overlay image-lightbox"
       @click.self="closePreview"
     >
-      <div class="image-lightbox__frame">
+      <div class="dialog image-lightbox__frame" role="dialog" aria-modal="true">
         <button
           type="button"
-          class="image-lightbox__close"
+          class="x-btn image-lightbox__close"
           aria-label="Bild schließen"
           @click="closePreview"
         >
@@ -79,59 +79,18 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .expandable-image {
+  display: block;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: zoom-in;
-  display: inline-flex;
 }
-
-.image-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: rgba(18, 18, 18, 0.82);
-}
-
-.image-lightbox__frame {
-  position: relative;
-  display: inline-flex;
-  align-items: flex-start;
-  justify-content: center;
-  max-width: min(92vw, 920px);
-  max-height: 88vh;
-}
-
-.image-lightbox__close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: 999px;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  background: rgba(255, 255, 255, 0.9);
-  color: #2c1d19;
-  font-weight: 700;
-  font-size: 1.35rem;
-  line-height: 1;
-  cursor: pointer;
-}
-
+.image-lightbox__frame { width: min(860px, 100%); padding: 12px; }
 .image-lightbox__image {
-  max-width: 100%;
-  max-height: 88vh;
-  border-radius: 12px;
+  display: block;
+  width: 100%;
+  max-height: calc(var(--vp-h) - 80px);
   object-fit: contain;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-  background: #fff;
+  background: var(--white);
 }
 </style>
