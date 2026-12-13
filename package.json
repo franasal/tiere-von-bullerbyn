@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "deploy": "vite build && gh-pages -d dist",
     "build:animals": "node scripts/build-animals.mjs",
+    "build:collage": "sh scripts/collage/bauen.sh",
     "build:wp": "BASE_PATH=/tiere-erkennungsapp/ vite build --outDir dist-wordpress"
   },
   "dependencies": {

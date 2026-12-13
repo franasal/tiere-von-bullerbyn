@@ -18,6 +18,18 @@ Das Admin-Panel (5× auf das Logo tippen) entsperrt man mit dem Firebase-Admin-K
 
 Die Firestore-Regeln lassen jedes nicht anonyme Konto Notizen löschen. Deshalb in der Firebase-Konsole unter Authentication → Settings → User actions „Enable create (sign-up)“ ausschalten, damit sich niemand selbst ein Konto anlegen kann.
 
+## Gruppenbilder
+
+Oben auf jeder Tiergruppe steht eine Collage aus den echten Fotos: Jedes Tier ist ausgeschnitten, in schwarzer Tinte auf Cremepapier angeglichen und als Papier-Sticker gepackt, ein Tier groß in der Mitte, die anderen drumherum. Die Bilder liegen in `public/animal-images/collage/` (`<gruppe>.webp` für breite Bildschirme, `<gruppe>-schmal.webp` fürs Handy).
+
+Nach einem neuen oder geänderten Tierfoto neu bauen:
+
+```sh
+npm run build:collage
+```
+
+Das braucht einen Mac (das Ausschneiden macht macOS selbst, wie „Motiv kopieren“ in Fotos) und Python mit Pillow und numpy (`python3 -m pip install pillow numpy`, oder `PYTHON=/pfad/zu/python npm run build:collage`). Einzelne Tiere lassen sich in `scripts/collage/collage.py` unter `TWEAKS` anders setzen, zum Beispiel `'Susi': {'hero': True}` für das große Tier, `badge` für ein rundes Porträt oder `scale` für die Größe.
+
 ## Design
 
 Seit Dezember 2026 im Stil der neuen Vegan.Bullerbyn-Website (Entwurf vgn.earth/neuevbullerbyn): Fredericka the Great + Barlow (selbst gehostet in `src/assets/fonts/`, keine Anfragen an Google), Schwarz / Creme `#F7E8D1` / Grau `#54595F`, harte Kanten, versetzte Schatten, gerissene Papierkante. Gemeinsame Bausteine (`.btn`, `.k`, `.tag`, `.stamp`, `.overlay`, `.dialog`, `.sheet-*`) stehen in `src/style.css`. Kein Dunkelmodus mehr.

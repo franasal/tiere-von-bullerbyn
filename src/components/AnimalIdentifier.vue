@@ -55,6 +55,16 @@
           <template v-if="selectedAnimal === 'pigs'">Schweine</template>
           <template v-else>{{ formatSpecies(selectedAnimal) }}</template>
         </h1>
+        <!-- every animal of this group as a cut-out group photo, built by npm run build:collage -->
+        <picture v-if="groupCollage" class="head-collage">
+          <source media="(max-width: 640px)" :srcset="groupCollage.narrow" />
+          <img
+            :src="groupCollage.wide"
+            :alt="groupCollage.alt"
+            decoding="async"
+            @error="collageBroken = selectedAnimal"
+          />
+        </picture>
       </header>
 
       <div class="identify-body">
@@ -227,6 +237,7 @@ export default {
       comparisonTraits: [],
       adminMode: false,
       adminUnlocked: false,
+      collageBroken: null,
     };
   },
   computed: {
@@ -239,6 +250,19 @@ export default {
         name: candidate.name,
         imageUrl: this.getAnimalImage(candidate.name)
       }));
+    },
+    groupCollage() {
+      const key = this.selectedAnimal;
+      if (!key || this.collageBroken === key || !this.galleryAnimals.length) {
+        return null;
+      }
+      const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+      const label = key === 'pigs' ? 'Schweine' : this.formatSpecies(key);
+      return {
+        wide: `${base}/animal-images/collage/${key}.webp`,
+        narrow: `${base}/animal-images/collage/${key}-schmal.webp`,
+        alt: `Gruppenbild: alle ${this.galleryAnimals.length} ${label} von Bullerbyn`
+      };
     },
     galleryAnimals() {
       const names = Object.keys(this.animalInfo).filter((name) => {
@@ -865,6 +889,23 @@ export default {
   background: var(--cream);
 }
 .identify-head .stamp { margin-bottom: 14px; }
+
+/* group photo: the animals stand on the torn edge of the header */
+.head-collage {
+  display: block;
+  margin: 18px 0 -50px;
+}
+.head-collage img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(50vh, 430px);
+  margin: 0 auto;
+}
+@media (max-width: 640px) {
+  .head-collage { margin-top: 14px; }
+  .head-collage img { max-height: 320px; }
+}
 .identify-title {
   font-size: clamp(50px, 11vw, 96px);
   line-height: .92;
