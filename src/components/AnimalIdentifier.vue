@@ -70,25 +70,6 @@
       <div class="identify-body">
       <ChoicesTrail :steps="steps" @undoTo="undoTo" />
 
-      <div v-if="!showComparison && !resultName && currentCandidateCards.length > 1" class="candidate-gallery">
-        <span class="candidate-label eyebrow">Noch möglich ({{ currentCandidateCards.length }})</span>
-        <div class="candidate-thumbs">
-          <div
-            v-for="candidate in currentCandidateCards"
-            :key="candidate.name"
-            class="candidate-thumb"
-            :title="candidate.name"
-          >
-            <img
-              :src="candidate.imageUrl"
-              :alt="candidate.name"
-              class="thumb-img"
-            />
-            <span class="thumb-name">{{ candidate.name }}</span>
-          </div>
-        </div>
-      </div>
-
       <!-- Comparison view for 2-3 similar candidates -->
       <template v-if="showComparison">
         <ComparisonView
@@ -135,6 +116,25 @@
         @back="goBack"
         @reset="reset"
       />
+
+      <div v-if="!showComparison && !resultName && currentCandidateCards.length > 1" class="candidate-gallery">
+        <span class="candidate-label eyebrow">Noch möglich ({{ currentCandidateCards.length }})</span>
+        <div class="candidate-thumbs">
+          <div
+            v-for="candidate in currentCandidateCards"
+            :key="candidate.name"
+            class="candidate-thumb"
+            :title="candidate.name"
+          >
+            <img
+              :src="candidate.imageUrl"
+              :alt="candidate.name"
+              class="thumb-img"
+            />
+            <span class="thumb-name">{{ candidate.name }}</span>
+          </div>
+        </div>
+      </div>
 
       <button class="more browse-link" @click="appView = 'gallery'; pushHistoryState('gallery')">
         Alle {{ formatSpecies(selectedAnimal) }} kennenlernen →
@@ -918,7 +918,7 @@ export default {
 }
 
 /* candidates still possible: small photo stickers */
-.candidate-gallery { margin: 0 0 22px; }
+.candidate-gallery { margin: 26px 0 22px; }
 .candidate-label { margin-bottom: 10px; }
 .candidate-thumbs {
   display: flex;

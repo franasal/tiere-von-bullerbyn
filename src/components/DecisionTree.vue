@@ -1,14 +1,6 @@
 <!-- src/components/DecisionTree.vue -->
 <template>
   <div>
-    <ProgressBar
-      v-if="totalSteps > 0"
-      :answered="answeredCount"
-      :total="totalSteps"
-      :percent="progress"
-      :species="species"
-      class="mb-4"
-    />
 
     <div v-if="currentNode && currentNode.result">
       <slot name="result" :name="currentNode.result"></slot>
@@ -143,6 +135,15 @@
       </div>
     </div>
 
+    <ProgressBar
+      v-if="totalSteps > 0"
+      :answered="answeredCount"
+      :total="totalSteps"
+      :percent="progress"
+      :species="species"
+      class="tree-progress"
+    />
+
     <div v-if="showNav" class="navigation-buttons">
       <template v-if="path.length > 0">
         <button class="btn ghost sm back-button" @click="$emit('back')">← Zurück</button>
@@ -218,6 +219,7 @@ function closeImagePreview() {
 </script>
 
 <style scoped>
+.tree-progress { margin: 22px 0 4px; }
 .mb-4 { margin-bottom: 22px; }
 
 /* the question: a white card like the tour cards on the website */
